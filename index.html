@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Наш архив</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe6;--card:#fffaf0;--ink:#1d1a16;--mut:#7a7164;--acc:#e4572e;--line:#e2d9c8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--card:#1f1c17;--ink:#f3ece0;--mut:#a39a8b;--line:#38332a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14120f;--card:#1f1c17;--ink:#f3ece0;--mut:#a39a8b;--line:#38332a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Manrope,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 clamp(28px,7vw,44px)/1.05 Unbounded,system-ui,sans-serif;margin:8px 0 6px;letter-spacing:-.02em}
+h1 i{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);margin:0 0 18px}
+.up{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px}
+.drop{border:2px dashed var(--acc);border-radius:14px;padding:22px 12px;text-align:center;cursor:pointer;font-weight:700}
+.drop.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.drop small{display:block;color:var(--mut);font-weight:500;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--ink);color:var(--bg)}
+button.go{background:var(--acc);color:#fff;font-size:16px}
+button:disabled{opacity:.5}
+.pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:none}
+.pg i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#msg{color:var(--mut);min-height:1.4em;margin:8px 2px 0;white-space:pre-line}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0 14px;padding-bottom:4px}
+.tab{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab b{opacity:.7;margin-left:6px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.stage{position:relative;background:#000;aspect-ratio:4/3}
+.stage img{width:100%;height:100%;object-fit:contain;display:block}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:#000a;color:#fff;font-size:24px;line-height:1}
+.nav.l{left:8px}.nav.r{right:8px}
+.cnt{position:absolute;right:10px;bottom:8px;background:#000a;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px}
+video{width:100%;display:block;background:#000;max-height:70vh}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:13px}
+.bar button{padding:7px 12px;font-size:13px}
+.pdf{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.pdf em{font:600 12px Unbounded,system-ui,sans-serif;font-style:normal;background:var(--acc);color:#fff;border-radius:8px;padding:8px 6px}
+.pdf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf button{padding:7px 12px;font-size:13px}
+iframe{width:100%;height:480px;border:0;display:block}
+.meta{display:flex;align-items:center;gap:8px;padding:12px;flex-wrap:wrap}
+.meta span{flex:1;color:var(--mut);font-size:13px}
+.meta .x{background:none;color:var(--mut);padding:4px 8px;font-size:13px;font-weight:500}
+.note{margin:0;padding:0 12px 12px}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+</style></head><body><main>
+<h1>Наш <i>архив</i></h1>
+<p class="sub">Фото, видео и PDF — загружайте пачками, смотрите с любого устройства.</p>
+<section class="up" id="up">
+<label class="drop" id="drop">Выбрать или перетащить файлы<small id="sel">Фото, MP4, PDF — до 500 МБ каждый</small>
+<input type="file" id="file" multiple accept="image/*,video/mp4,video/webm,application/pdf" hidden></label>
+<div class="row"><input type="text" id="name" placeholder="Ваше имя" maxlength="40"><input type="text" id="note" placeholder="Подпись (необязательно)" maxlength="200"></div>
+<button class="go" id="send">Загрузить</button>
+<div class="pg" id="pg"><i></i></div>
+</section>
+<div id="msg" role="status">Загружаю архив…</div>
+<div class="tabs" id="tabs"></div>
+<div class="feed" id="feed"></div>
+</main>
+<script type="module">
+import {upload} from 'https://esm.sh/@vercel/blob@1/client';
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){if(x==='on')for(const y in a.on)e.addEventListener(y,a.on[y]);else e.setAttribute(x,a[x])}e.append(...k.flat().filter(Boolean));return e};
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'};
+const kind=m=>m==='application/pdf'?'pdf':m.startsWith('video/')?'vid':'img';
+const U=f=>f.url;
+const size=s=>s>1e6?(s/1e6).toFixed(1)+' МБ':Math.max(1,Math.round(s/1e3))+' КБ';
+const when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const msg=t=>{$('#msg').textContent=t||''};
+let uid='',code='',last='',posts=[],filter='all',busy=false;
+try{uid=localStorage.getItem('arch-uid')||crypto.randomUUID();localStorage.setItem('arch-uid',uid);code=localStorage.getItem('arch-code')||''}catch(e){uid=uid||'guest'}
+async function api(m,body){
+  for(;;){
+    const r=await fetch('/api/posts',{method:m,headers:{'content-type':'application/json','x-code':code},body:body?JSON.stringify(body):undefined});
+    if(r.status===401){code=prompt('Код доступа')||'';try{localStorage.setItem('arch-code',code)}catch(e){}if(!code)throw new Error('code');continue}
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }
+}
+
+function save(f){const a=h('a',{href:f.url+'?download=1',download:f.n});document.body.append(a);a.click();a.remove()}
+function slider(a){
+  let i=0;const img=h('img',{alt:''}),cnt=h('span',{class:'cnt'}),nm=h('span');
+  const go=d=>{i=(i+d+a.length)%a.length;img.src=U(a[i]);cnt.textContent=a.length>1?(i+1)+' / '+a.length:'';nm.textContent=a[i].n};
+  let x0=null;
+  img.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  img.addEventListener('touchend',e=>{if(x0!=null){const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(d<0?1:-1);x0=null}});
+  img.addEventListener('click',()=>img.requestFullscreen&&img.requestFullscreen());
+  go(0);
+  return h('div',{},h('div',{class:'stage'},img,a.length>1&&h('button',{class:'nav l','aria-label':'Назад',on:{click:()=>go(-1)}},'‹'),a.length>1&&h('button',{class:'nav r','aria-label':'Вперёд',on:{click:()=>go(1)}},'›'),cnt),
+    h('div',{class:'bar'},nm,h('button',{on:{click:()=>save(a[i])}},'Скачать')));
+}
+function pdfRow(f){
+  const box=h('div');let open=false;
+  const b=h('button',{on:{click:()=>{open=!open;b.textContent=open?'Закрыть':'Открыть';box.replaceChildren(...(open?[h('iframe',{src:U(f),title:f.n})]:[]))}}},'Открыть');
+  return h('div',{},h('div',{class:'pdf'},h('em',{},'PDF'),h('span',{},f.n+' · '+size(f.s)),b,h('button',{on:{click:()=>save(f)}},'Скачать')),box);
+}
+function card(p,fs){
+  const imgs=fs.filter(f=>f.t==='img'),vids=fs.filter(f=>f.t==='vid'),pdfs=fs.filter(f=>f.t==='pdf');
+  const mine=p.uid===uid;
+  return h('article',{class:'card'},
+    imgs.length>0&&slider(imgs),
+    vids.map(f=>h('div',{},h('video',{src:U(f),controls:'',playsinline:'',preload:'metadata'}),h('div',{class:'bar'},h('span',{},f.n+' · '+size(f.s)),h('button',{on:{click:()=>save(f)}},'Скачать')))),
+    pdfs.map(pdfRow),
+    h('div',{class:'meta'},h('b',{},p.name||'Аноним'),h('span',{},when(p.ts)),mine&&h('button',{class:'x',on:{click:()=>del(p)}},'Удалить')),
+    p.note&&h('p',{class:'note'},p.note));
+}
+function render(){
+  const cnt={img:0,vid:0,pdf:0};posts.forEach(p=>(p.files||[]).forEach(f=>cnt[f.t]++));
+  const tabs=[['all','Всё',cnt.img+cnt.vid+cnt.pdf],['img','Фото',cnt.img],['vid','Видео',cnt.vid],['pdf','PDF',cnt.pdf]];
+  $('#tabs').replaceChildren(...tabs.map(([k,l,n])=>h('button',{class:'tab'+(k===filter?' on':''),on:{click:()=>{filter=k;render()}}},l,h('b',{},String(n)))));
+  const shown=posts.map(p=>({p,fs:(p.files||[]).filter(f=>filter==='all'||f.t===filter)})).filter(x=>x.fs.length);
+  $('#feed').replaceChildren(...shown.map(x=>card(x.p,x.fs)));
+  if(!shown.length)$('#feed').append(h('div',{class:'empty'},'Пока здесь пусто — загрузите первый файл'));
+}
+async function del(p){
+  if(!confirm('Удалить эту загрузку со всеми файлами?'))return;
+  try{await api('DELETE',{id:p.id});await load(true)}catch(e){msg('Не удалось удалить')}
+}
+async function send(){
+  const fs=[...$('#file').files];if(!fs.length||busy)return;
+  const name=$('#name').value.trim()||'Аноним';try{localStorage.setItem('arch-name',name)}catch(e){}
+  busy=true;$('#send').disabled=true;$('#pg').style.display='block';
+  const out=[],errs=[];
+  for(let i=0;i<fs.length;i++){
+    const f=fs[i],m=MIME[(f.name.split('.').pop()||'').toLowerCase()]||f.type;
+    msg('Загружаю '+(i+1)+' из '+fs.length+': '+f.name);$('#pg i').style.width=(i/fs.length*100)+'%';
+    if(!Object.values(MIME).includes(m)){errs.push(f.name+' — формат не поддерживается (нужны JPG, PNG, WEBP, GIF, MP4, PDF)');continue}
+    try{const r=await upload('files/'+f.name.replace(/[^\w.-]+/g,'_'),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:code,contentType:m});out.push({url:r.url,n:f.name,t:kind(m),s:f.size})}
+    catch(e){errs.push(f.name+' — ошибка загрузки')}
+  }
+  try{if(out.length){await api('POST',{name,note:$('#note').value.trim(),uid,files:out});await load(true)}}
+  catch(e){errs.push('Не удалось сохранить запись')}
+  $('#file').value='';$('#note').value='';$('#sel').textContent='Фото, MP4, PDF — до 500 МБ каждый';
+  $('#pg i').style.width='100%';setTimeout(()=>{$('#pg').style.display='none'},600);
+  msg((out.length?'Готово: загружено '+out.length+'.':'')+(errs.length?'\nПропущено:\n'+errs.join('\n'):''));
+  busy=false;$('#send').disabled=false;
+}
+$('#file').addEventListener('change',e=>{const n=e.target.files.length;$('#sel').textContent=n?'Выбрано файлов: '+n:'Фото, MP4, PDF — до 500 МБ каждый'});
+['dragover','dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev==='dragover');if(ev==='drop'&&e.dataTransfer.files.length){$('#file').files=e.dataTransfer.files;$('#file').dispatchEvent(new Event('change'))}}));
+$('#send').addEventListener('click',send);
+async function load(force){
+  try{const r=await api('GET');const j=JSON.stringify(r);if(!force&&j===last)return;last=j;posts=r;if(!busy)msg('');render()}
+  catch(e){if(!posts.length)msg('Не удалось загрузить список. Обновите страницу.')}
+}
+try{$('#name').value=localStorage.getItem('arch-name')||''}catch(e){}
+load(true);setInterval(()=>{if(!busy&&!document.hidden)load()},15000);
+</script></body></html>
