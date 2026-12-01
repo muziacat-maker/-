@@ -136,7 +136,7 @@ async function send(){
     msg('Загружаю '+(i+1)+' из '+fs.length+': '+f.name);$('#pg i').style.width=(i/fs.length*100)+'%';
     if(!Object.values(MIME).includes(m)){errs.push(f.name+' — формат не поддерживается (нужны JPG, PNG, WEBP, GIF, MP4, PDF)');continue}
     try{const r=await upload('files/'+f.name.replace(/[^\w.-]+/g,'_'),f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:code,contentType:m});out.push({url:r.url,n:f.name,t:kind(m),s:f.size})}
-    catch(e){errs.push(f.name+' — ошибка загрузки')}
+    catch(e){errs.push(f.name+' — '+((e&&e.message)||'ошибка загрузки'))}
   }
   try{if(out.length){await api('POST',{name,note:$('#note').value.trim(),uid,files:out});await load(true)}}
   catch(e){errs.push('Не удалось сохранить запись')}
